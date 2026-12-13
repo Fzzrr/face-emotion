@@ -14,12 +14,12 @@ Mengenali tujuh emosi dari wajah (Angry, Disgust, Fear, Happy, Neutral, Sad, Sur
 
 | Model | Data latih dan uji | Akurasi test | Macro-F1 | Kelas terlemah |
 |---|---|---|---|---|
-| `emotions_rafdb.pt` | RAF-DB, berwarna | 70,8% | 0,62 | Fear |
+| `emotions_rafdb.pt` | RAF-DB, berwarna | 80,2% | 0,72 | Disgust |
 | `emotions_fer2013.pt` | FER2013, hitam-putih | 64,8% | 0,59 | Disgust |
 
 Kedua angka itu tidak bisa dibandingkan langsung karena data test-nya berbeda. Di data test RAF-DB yang sama, model FER2013 hanya mencapai 61,2% (macro-F1 0,49).
 
-Keduanya dimulai dari bobot ImageNet dengan batch 16: 3 epoch untuk layer klasifikasi, lalu 6 epoch untuk semua layer. Akurasi validasi RAF-DB masih naik di epoch terakhir, jadi kemungkinan masih bisa ditingkatkan.
+Keduanya dimulai dari bobot ImageNet dengan batch 16 dan 3 epoch untuk layer klasifikasi. Setelah itu semua layer dilatih 15 epoch untuk RAF-DB dan 6 epoch untuk FER2013. Untuk RAF-DB, augmentasi crop juga dibatasi (`scale=(0.8, 1.0)`) supaya bagian wajah tidak terpotong.
 
 ## Instalasi
 
@@ -65,17 +65,23 @@ File CSV-nya menyimpan tiap foto sebagai angka piksel. Notebook yang mengubahnya
 
 ## Training
 
-Buka [notebooks/face_emotion.ipynb](notebooks/face_emotion.ipynb) di VS Code, pilih kernel Python yang sudah terpasang torch, atur sel setelan, lalu Run All.
+Tiap dataset punya notebook sendiri:
+
+| Notebook | Isi | Model yang dihasilkan |
+|---|---|---|
+| [notebooks/rafdb.ipynb](notebooks/rafdb.ipynb) | Klasifikasi emosi dengan RAF-DB | `models/emotions_rafdb.pt` |
+| [notebooks/fer2013.ipynb](notebooks/fer2013.ipynb) | Klasifikasi emosi dengan FER2013 | `models/emotions_fer2013.pt` |
+| [notebooks/vggface2.ipynb](notebooks/vggface2.ipynb) | Pengenalan identitas wajah (opsional) | `models/faces.pt` |
+
+Buka salah satunya di VS Code, pilih kernel Python yang sudah terpasang torch, atur sel setelan, lalu Run All.
 
 | Setelan | Arti |
 |---|---|
-| `DATASET` | `"rafdb"` atau `"fer2013"`. Cek dulu sebelum menjalankan. |
 | `TRAIN` | `True` untuk training. `False` hanya menampilkan data dan menguji model yang sudah ada. |
 | `BATCH_SIZE` | Kecilkan kalau muncul error CUDA out of memory. |
 | `EPOCHS` | Jumlah epoch: (layer klasifikasi, semua layer). |
-| `RUN_FACES` | `True` untuk ikut menjalankan tahap VGGFace2. |
 
-Model disimpan ke `models/emotions_<DATASET>.pt` dan menimpa file lama dengan nama yang sama.
+Training menimpa file model lama dengan nama yang sama.
 
 ### Tahap VGGFace2 (opsional)
 
@@ -83,7 +89,7 @@ Melatih model mengenali identitas wajah sebelum belajar emosi. Tahap ini belum p
 
 1. Setujui syarat non-komersial di [ProgramComputer/VGGFace2](https://huggingface.co/datasets/ProgramComputer/VGGFace2).
 2. Jalankan `hf auth login`.
-3. Set `RUN_FACES = True`. Unduhannya sekitar 1 GB.
+3. Jalankan [notebooks/vggface2.ipynb](notebooks/vggface2.ipynb). Unduhannya sekitar 1 GB.
 
 Kalau `models/faces.pt` sudah ada, training emosi otomatis memakainya.
 
@@ -106,7 +112,9 @@ Deteksi wajah memakai Haar cascade OpenCV, paling baik untuk wajah yang menghada
 
 ```
 face-emotion/
-├── notebooks/face_emotion.ipynb   training dan evaluasi
+├── notebooks/rafdb.ipynb          training dan evaluasi RAF-DB
+├── notebooks/fer2013.ipynb        training dan evaluasi FER2013
+├── notebooks/vggface2.ipynb       tahap opsional pengenalan wajah
 ├── src/predict.py                 prediksi dari foto atau webcam
 ├── data/raw/                      unduhan asli
 ├── data/processed/                gambar siap training (dibuat notebook)
@@ -130,4 +138,4 @@ Perbedaan dengan acuan:
 - Foto VGGFace2 hanya di-resize tanpa detektor MTCNN, karena sudah berupa potongan wajah.
 - Checkpoint berisi `{arch, classes, state_dict, grayscale}`, bukan objek model utuh.
 
-AffectNet butuh izin resmi. Fungsi `prepare_affectnet` sudah ada di notebook, tetapi belum pernah diuji.
+AffectNet butuh izin resmi, jadi tidak dipakai di project ini.
