@@ -2,6 +2,8 @@ torch
 torchvision
 timm
 pillow
+opencv-python
+pyarrow
 matplotlib
 ipykernel
 jupyter
