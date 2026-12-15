@@ -95,7 +95,7 @@ Kalau `models/faces.pt` sudah ada, training emosi otomatis memakainya.
 
 ## Pemakaian
 
-Model tidak disertakan di repo, jadi jalankan training dulu.
+Model hasil training sudah disertakan di folder `models/`, jadi bisa langsung dipakai tanpa training ulang. Pasang library dulu di bagian [Instalasi](#instalasi). Model emosi dilatih dengan RAF-DB atau FER2013, jadi pakai hanya untuk keperluan non-komersial.
 
 ```powershell
 python src/predict.py --webcam                  # tekan q atau Esc untuk keluar
@@ -123,7 +123,7 @@ face-emotion/
 └── requirements.txt
 ```
 
-Folder `data/`, `models/`, dan `outputs/` tidak masuk git.
+Folder `data/` dan `outputs/` tidak masuk git. Model emosi di `models/` ikut disertakan, kecuali `faces.pt` (hasil tahap VGGFace2 yang opsional).
 
 ## Acuan
 
